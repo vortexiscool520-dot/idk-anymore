@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Mini Game Hub</title>
+<style>
+body{
+font-family:Arial;
+text-align:center;
+background:#111;
+color:white;
+}
+button{
+padding:10px;
+margin:5px;
+font-size:16px;
+cursor:pointer;
+}
+canvas{
+background:#000;
+border:2px solid white;
+}
+#gameArea{
+margin-top:20px;
+}
+.card{
+display:inline-block;
+width:80px;
+height:80px;
+background:#444;
+margin:5px;
+font-size:30px;
+line-height:80px;
+cursor:pointer;
+}
+.hidden{
+background:#444;
+color:#444;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎮 Mini Game Hub</h1>
+
+<div id="menu"></div>
+
+<div id="gameArea"></div>
+
+<script>
+
+const menu=document.getElementById("menu");
+const gameArea=document.getElementById("gameArea");
+
+function clearGame(){
+gameArea.innerHTML="";
+}
+
+function addMenu(name,func){
+let b=document.createElement("button");
+b.innerText=name;
+b.onclick=func;
+menu.appendChild(b);
+}
+
+function canvasGame(){
+let c=document.createElement("canvas");
+c.width=500;
+c.height=400;
+gameArea.appendChild(c);
+return c.getContext("2d");
+}
+
+////////////////////////////////////////////////
+// 1 RUNNER
+////////////////////////////////////////////////
+addMenu("Runner",()=>{
+clearGame();
+let ctx=canvasGame();
+let player={x:50,y:300,w:30,h:30,vy:0};
+let obstacles=[];
+document.onkeydown=e=>{
+if(e.key==" ") player.vy=-10;
+};
+function loop(){
+ctx.clearRect(0,0,500,400);
+player.vy+=0.5;
+player.y+=player.vy;
+if(player.y>300){player.y=300;player.vy=0;}
+
+if(Math.random()<0.02)
+obstacles.push({x:500,y:320,w:20,h:40});
+
+obstacles.forEach(o=>{
+o.x-=5;
+ctx.fillStyle="red";
+ctx.fillRect(o.x,o.y,o.w,o.h);
+
+if(player.x<o.x+o.w && player.x+player.w>o.x && player.y<o.y+o.h)
+alert("Game Over");
+});
+
+ctx.fillStyle="white";
+ctx.fillRect(player.x,player.y,player.w,player.h);
+
+requestAnimationFrame(loop);
+}
+loop();
+});
+
+////////////////////////////////////////////////
+// 2 SNAKE
+////////////////////////////////////////////////
+addMenu("Snake",()=>{
+clearGame();
+let ctx=canvasGame();
+let snake=[{x:10,y:10}];
+let food={x:15,y:15};
+let dir="right";
+
+document.onkeydown=e=>{
+if(e.key=="ArrowUp")dir="up";
+if(e.key=="ArrowDown")dir="down";
+if(e.key=="ArrowLeft")dir="left";
+if(e.key=="ArrowRight")dir="right";
+};
+
+function loop(){
+let head={...snake[0]};
+if(dir=="right")head.x++;
+if(dir=="left")head.x--;
+if(dir=="up")head.y--;
+if(dir=="down")head.y++;
+
+snake.unshift(head);
+
+if(head.x==food.x && head.y==food.y){
+food.x=Math.floor(Math.random()*20);
+food.y=Math.floor(Math.random()*20);
+}else{
+snake.pop();
+}
+
+ctx.clearRect(0,0,500,400);
+
+ctx.fillStyle="green";
+snake.forEach(s=>{
+ctx.fillRect(s.x*20,s.y*20,18,18);
+});
+
+ctx.fillStyle="red";
+ctx.fillRect(food.x*20,food.y*20,18,18);
+
+}
+setInterval(loop,100);
+});
+
+////////////////////////////////////////////////
+// 3 BREAKOUT
+////////////////////////////////////////////////
+addMenu("Breakout",()=>{
+clearGame();
+let ctx=canvasGame();
+let ball={x:250,y:200,vx:3,vy:3};
+let paddle={x:200,w:100};
+let bricks=[];
+for(let i=0;i<5;i++)
+for(let j=0;j<8;j++)
+bricks.push({x:j*60+20,y:i*30+20});
+
+document.onmousemove=e=>{
+paddle.x=e.offsetX-50;
+};
+
+function loop(){
+ctx.clearRect(0,0,500,400);
+
+ball.x+=ball.vx;
+ball.y+=ball.vy;
+
+if(ball.x<0||ball.x>500)ball.vx*=-1;
+if(ball.y<0)ball.vy*=-1;
+
+if(ball.y>370 && ball.x>paddle.x && ball.x<paddle.x+paddle.w)
+ball.vy*=-1;
+
+ctx.fillRect(paddle.x,380,paddle.w,10);
+
+ctx.beginPath();
+ctx.arc(ball.x,ball.y,8,0,6.28);
+ctx.fill();
+
+bricks.forEach((b,i)=>{
+ctx.fillRect(b.x,b.y,50,20);
+if(ball.x>b.x && ball.x<b.x+50 && ball.y>b.y && ball.y<b.y+20){
+bricks.splice(i,1);
+ball.vy*=-1;
+}
+});
+
+requestAnimationFrame(loop);
+}
+loop();
+});
+
+////////////////////////////////////////////////
+// 4 REACTION
+////////////////////////////////////////////////
+addMenu("Reaction Test",()=>{
+clearGame();
+let btn=document.createElement("button");
+btn.innerText="Wait...";
+gameArea.appendChild(btn);
+
+let start;
+
+setTimeout(()=>{
+btn.innerText="CLICK!";
+start=Date.now();
+},Math.random()*3000+1000);
+
+btn.onclick=()=>{
+if(start){
+alert("Reaction: "+(Date.now()-start)+" ms");
+start=null;
+}
+};
+});
+
+////////////////////////////////////////////////
+// 5 FLAPPY
+////////////////////////////////////////////////
+addMenu("Flappy",()=>{
+clearGame();
+let ctx=canvasGame();
+let y=200,vy=0;
+let pipes=[];
+
+document.onkeydown=e=>{
+if(e.key==" ")vy=-8;
+};
+
+function loop(){
+ctx.clearRect(0,0,500,400);
+vy+=0.5;
+y+=vy;
+
+if(Math.random()<0.02){
+let gap=100;
+let top=Math.random()*200;
+pipes.push({x:500,top});
+}
+
+pipes.forEach(p=>{
+p.x-=3;
+
+ctx.fillRect(p.x,0,40,p.top);
+ctx.fillRect(p.x,p.top+100,40,400);
+
+if(50>p.x && 50<p.x+40 && (y<p.top || y>p.top+100))
+alert("Game Over");
+});
+
+ctx.beginPath();
+ctx.arc(50,y,10,0,6.28);
+ctx.fill();
+
+requestAnimationFrame(loop);
+}
+loop();
+});
+
+////////////////////////////////////////////////
+// 6 MEMORY
+////////////////////////////////////////////////
+addMenu("Memory",()=>{
+clearGame();
+
+let symbols=["🍎","🍌","🍇","🍒","🍍","🥝"];
+let deck=[...symbols,...symbols].sort(()=>Math.random()-0.5);
+
+let first=null;
+
+deck.forEach(sym=>{
+let card=document.createElement("div");
+card.className="card hidden";
+card.innerText=sym;
+
+card.onclick=()=>{
+card.classList.remove("hidden");
+
+if(!first) first=card;
+else{
+if(first.innerText!=card.innerText){
+setTimeout(()=>{
+card.classList.add("hidden");
+first.classList.add("hidden");
+},500);
+}
+first=null;
+}
+};
+
+gameArea.appendChild(card);
+});
+});
+
+////////////////////////////////////////////////
+// 7 DODGE
+////////////////////////////////////////////////
+addMenu("Dodge",()=>{
+clearGame();
+let ctx=canvasGame();
+let x=250;
+let rocks=[];
+
+document.onmousemove=e=>{
+x=e.offsetX;
+};
+
+function loop(){
+ctx.clearRect(0,0,500,400);
+
+if(Math.random()<0.05)
+rocks.push({x:Math.random()*500,y:0});
+
+rocks.forEach(r=>{
+r.y+=5;
+ctx.fillRect(r.x,r.y,10,10);
+
+if(r.y>380 && Math.abs(r.x-x)<20)
+alert("Hit!");
+});
+
+ctx.fillRect(x,380,40,10);
+
+requestAnimationFrame(loop);
+}
+loop();
+});
+
+////////////////////////////////////////////////
+// 8 TARGET SHOOT
+////////////////////////////////////////////////
+addMenu("Target Shooter",()=>{
+clearGame();
+let ctx=canvasGame();
+let target={x:100,y:100};
+
+gameArea.onclick=e=>{
+let rect=e.target.getBoundingClientRect();
+let x=e.clientX-rect.left;
+let y=e.clientY-rect.top;
+
+if(Math.hypot(x-target.x,y-target.y)<20){
+target.x=Math.random()*480;
+target.y=Math.random()*380;
+}
+};
+
+function loop(){
+ctx.clearRect(0,0,500,400);
+ctx.beginPath();
+ctx.arc(target.x,target.y,20,0,6.28);
+ctx.fill();
+requestAnimationFrame(loop);
+}
+loop();
+});
+
+////////////////////////////////////////////////
+// 9 SPEED CLICK
+////////////////////////////////////////////////
+addMenu("Speed Click",()=>{
+clearGame();
+
+let score=0;
+let time=5;
+
+let btn=document.createElement("button");
+btn.innerText="CLICK FAST";
+gameArea.appendChild(btn);
+
+let label=document.createElement("div");
+gameArea.appendChild(label);
+
+btn.onclick=()=>score++;
+
+let timer=setInterval(()=>{
+time--;
+label.innerText="Score: "+score+" Time:"+time;
+if(time<=0){
+clearInterval(timer);
+alert("Final Score: "+score);
+}
+},1000);
+});
+
+////////////////////////////////////////////////
+// 10 NUMBER GUESS
+////////////////////////////////////////////////
+addMenu("Number Guess",()=>{
+clearGame();
+
+let num=Math.floor(Math.random()*100)+1;
+
+let input=document.createElement("input");
+let btn=document.createElement("button");
+btn.innerText="Guess";
+
+gameArea.appendChild(input);
+gameArea.appendChild(btn);
+
+btn.onclick=()=>{
+let g=parseInt(input.value);
+if(g>num) alert("Lower");
+else if(g<num) alert("Higher");
+else alert("Correct!");
+};
+});
+
+</script>
+
+</body>
+</html>
