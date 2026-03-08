@@ -72,9 +72,6 @@ gameArea.appendChild(c);
 return c.getContext("2d");
 }
 
-////////////////////////////////////////////////
-// 1 RUNNER
-////////////////////////////////////////////////
 addMenu("Runner",()=>{
 clearGame();
 let ctx=canvasGame();
@@ -109,9 +106,6 @@ requestAnimationFrame(loop);
 loop();
 });
 
-////////////////////////////////////////////////
-// 2 SNAKE
-////////////////////////////////////////////////
 addMenu("Snake",()=>{
 clearGame();
 let ctx=canvasGame();
@@ -156,9 +150,6 @@ ctx.fillRect(food.x*20,food.y*20,18,18);
 setInterval(loop,100);
 });
 
-////////////////////////////////////////////////
-// 3 BREAKOUT
-////////////////////////////////////////////////
 addMenu("Breakout",()=>{
 clearGame();
 let ctx=canvasGame();
@@ -204,9 +195,6 @@ requestAnimationFrame(loop);
 loop();
 });
 
-////////////////////////////////////////////////
-// 4 REACTION
-////////////////////////////////////////////////
 addMenu("Reaction Test",()=>{
 clearGame();
 let btn=document.createElement("button");
@@ -228,9 +216,6 @@ start=null;
 };
 });
 
-////////////////////////////////////////////////
-// 5 FLAPPY
-////////////////////////////////////////////////
 addMenu("Flappy",()=>{
 clearGame();
 let ctx=canvasGame();
@@ -271,9 +256,6 @@ requestAnimationFrame(loop);
 loop();
 });
 
-////////////////////////////////////////////////
-// 6 MEMORY
-////////////////////////////////////////////////
 addMenu("Memory",()=>{
 clearGame();
 
@@ -306,9 +288,6 @@ gameArea.appendChild(card);
 });
 });
 
-////////////////////////////////////////////////
-// 7 DODGE
-////////////////////////////////////////////////
 addMenu("Dodge",()=>{
 clearGame();
 let ctx=canvasGame();
@@ -340,9 +319,6 @@ requestAnimationFrame(loop);
 loop();
 });
 
-////////////////////////////////////////////////
-// 8 TARGET SHOOT
-////////////////////////////////////////////////
 addMenu("Target Shooter",()=>{
 clearGame();
 let ctx=canvasGame();
@@ -369,9 +345,6 @@ requestAnimationFrame(loop);
 loop();
 });
 
-////////////////////////////////////////////////
-// 9 SPEED CLICK
-////////////////////////////////////////////////
 addMenu("Speed Click",()=>{
 clearGame();
 
@@ -397,9 +370,6 @@ alert("Final Score: "+score);
 },1000);
 });
 
-////////////////////////////////////////////////
-// 10 NUMBER GUESS
-////////////////////////////////////////////////
 addMenu("Number Guess",()=>{
 clearGame();
 
@@ -423,4 +393,5 @@ else alert("Correct!");
 </script>
 
 </body>
+
 </html>
